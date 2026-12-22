@@ -1,9 +1,12 @@
-// Local preview for the static site. Run with: node preview-server.js
+// Preview for the static site. Run with: node preview-server.js
+// Cloud preview: HOST=0.0.0.0 PORT=3000 node preview-server.js
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = __dirname;
+const host = process.env.HOST || '127.0.0.1';
+const port = Number(process.env.PORT || 8123);
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -38,4 +41,6 @@ http.createServer((request, response) => {
   const stream = fs.createReadStream(target);
   stream.on('error', () => response.writeHead(404).end('Not found'));
   stream.pipe(response);
-}).listen(8123, '127.0.0.1');
+}).listen(port, host, () => {
+  console.log(`OCProfile preview listening on http://${host}:${port}`);
+});
